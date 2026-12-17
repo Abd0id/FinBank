@@ -2,7 +2,7 @@
 
 A modular REST API backend built with **FastAPI**, **SQLAlchemy 2**, **Pydantic 2**, and **PostgreSQL** for **FinBank Solutions**.
 
-FinBank DBMS replaces manual spreadsheets and paper ledgers with a centralized, atomic, and traceable digital banking backend for managing clients, account managers, bank accounts, financial transactions, and audit logs.
+FinBank DBMS replaces manual spreadsheets and paper ledgers with a centralized, atomic, and traceable digital banking backend for managing clients, account managers, bank accounts, and financial transactions.
 
 ---
 
@@ -45,13 +45,6 @@ FinBank DBMS replaces manual spreadsheets and paper ledgers with a centralized, 
 - Assign or reassign clients to active account managers.
 - View all users, accounts, and transactions with search, filtering, sorting, and pagination.
 - Block or unblock any user.
-
-### Audit Log (Bonus)
-- Automatically records an `AuditLog` entry for key administrative and account lifecycle actions:
-  - User creation and modification
-  - Client assignment / reassignment
-  - Account creation
-  - User and account blocking / unblocking
 
 ---
 
@@ -135,8 +128,7 @@ FinBank/
 │       ├── users/                # Roles & users management
 │       ├── assignments/          # Client ↔ Account Manager assignments
 │       ├── accounts/             # Checking & savings accounts + withdrawal rules
-│       ├── transactions/         # Deposits, withdrawals, transfers & history
-│       └── audit/                # Audit trail logging
+│       └── transactions/         # Deposits, withdrawals, transfers & history
 │           # Each module contains:
 │           # ├── models.py
 │           # ├── schemas.py
@@ -170,7 +162,6 @@ The business domain consists of the following entities (detailed in [`docs/class
   - **Depot:** `id_transaction`, `id_compte`
   - **Retrait:** `id_transaction`, `id_compte`
   - **Virement:** `id_transaction`, `id_compte_source`, `id_compte_destination`
-- **AuditLog:** `id`, `id_user`, `action`, `entite`, `id_entite`, `details`, `date`
 
 ---
 

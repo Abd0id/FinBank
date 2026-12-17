@@ -1,0 +1,73 @@
+@startuml
+hide circle
+
+class Role {
+  id : int
+  nom : CLIENT | GESTIONNAIRE | ADMIN
+}
+
+class User {
+  id : int
+  nom : str
+  prenom : str
+  email : str
+  statut : ACTIF | BLOQUE
+  id_role : int
+}
+
+class Affectation {
+  id : int
+  id_client : int
+  id_gestionnaire : int
+  date_affectation : datetime
+}
+
+class Compte {
+  id : int
+  numero_compte : str
+  solde : Decimal
+  type_compte : COURANT | EPARGNE
+  statut : ACTIF | BLOQUE
+  date_ouverture : datetime
+  id_user : int
+}
+
+class Transaction {
+  id : int
+  type : DEPOT | RETRAIT | VIREMENT
+  montant : Decimal
+  date : datetime
+  motif : str
+}
+
+class Depot {
+  id_transaction : int
+  id_compte : int
+}
+
+class Retrait {
+  id_transaction : int
+  id_compte : int
+}
+
+class Virement {
+  id_transaction : int
+  id_compte_source : int
+  id_compte_destination : int
+}
+
+Role "1" -- "0..*" User
+User "1" -- "0..1" Affectation : client
+User "1" -- "0..*" Affectation : gestionnaire
+User "1" -- "0..2" Compte
+
+Transaction <|-- Depot
+Transaction <|-- Retrait
+Transaction <|-- Virement
+
+Compte "1" -- "0..*" Depot
+Compte "1" -- "0..*" Retrait
+Compte "1" -- "0..*" Virement : source
+Compte "1" -- "0..*" Virement : destination
+
+@enduml
