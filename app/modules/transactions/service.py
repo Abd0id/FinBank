@@ -43,5 +43,7 @@ class TransactionService(ABC):
         date_to: datetime | None = None,
         min_amount: Decimal | None = None,
         max_amount: Decimal | None = None,
+        sort_by: str = "date",
+        sort_order: str = "desc",
     ) -> PaginatedResponse[TransactionResponse]:
         pass

@@ -6,7 +6,7 @@ from app.modules.assignments.schemas import (
     AssignmentResponse,
     AssignmentUpdate,
 )
-from app.modules.users.schemas import UserResponse
+from app.modules.users.schemas import UserResponse, UserUpdate
 
 
 # abstract contract for assignment service
@@ -50,4 +50,10 @@ class AssignmentService(ABC):
         size: int = 10,
         manager_id: int | None = None,
     ) -> PaginatedResponse[AssignmentResponse]:
+        pass
+
+    @abstractmethod
+    def update_assigned_client(
+        self, manager_id: int, client_id: int, dto: UserUpdate
+    ) -> UserResponse:
         pass

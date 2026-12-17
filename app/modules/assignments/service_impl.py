@@ -6,6 +6,7 @@ from app.modules.assignments import mapper
 from app.modules.assignments.exceptions import (
     AssignmentNotFoundException,
     ClientAlreadyAssignedException,
+    ClientNotAssignedToManagerException,
     InvalidAssignmentRoleException,
     ManagerBlockedException,
 )
@@ -17,7 +18,7 @@ from app.modules.assignments.schemas import (
 )
 from app.modules.assignments.service import AssignmentService
 from app.modules.users.models import RoleName, UserStatus
-from app.modules.users.schemas import UserResponse
+from app.modules.users.schemas import UserResponse, UserUpdate
 from app.modules.users.service import UserService
 
 logger = get_logger(__name__)
@@ -130,3 +131,16 @@ class AssignmentServiceImpl(AssignmentService):
         )
         items = [mapper.to_response(assignment) for assignment in assignments]
         return build_paginated_response(items, total, page, size)
+
+    # let an active manager update info of one of their assigned clients
+    def update_assigned_client(
+        self, manager_id: int, client_id: int, dto: UserUpdate
+    ) -> UserResponse:
+        manager = self.user_service.ensure_active_user(manager_id)
+        if manager.role.name != RoleName.GESTIONNAIRE:
+            raise InvalidAssignmentRoleException("user is not an account manager")
+
+        if not self.is_client_assigned_to_manager(client_id, manager_id):
+            raise ClientNotAssignedToManagerException()
+
+        return self.user_service.update_user(client_id, dto)

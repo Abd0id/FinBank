@@ -181,7 +181,7 @@ class TransactionServiceImpl(TransactionService):
             raise TransactionNotFoundException()
         return mapper.to_response(transaction)
 
-    # list transactions with filters by account client manager type period and amount
+    # list transactions with filters by account client manager type period amount and sorting
     def list_transactions(
         self,
         page: int = 1,
@@ -194,6 +194,8 @@ class TransactionServiceImpl(TransactionService):
         date_to: datetime | None = None,
         min_amount: Decimal | None = None,
         max_amount: Decimal | None = None,
+        sort_by: str = "date",
+        sort_order: str = "desc",
     ) -> PaginatedResponse[TransactionResponse]:
         account_ids = None
         if account_id is not None:
@@ -215,6 +217,8 @@ class TransactionServiceImpl(TransactionService):
             date_to=date_to,
             min_amount=min_amount,
             max_amount=max_amount,
+            sort_by=sort_by,
+            sort_order=sort_order,
         )
         items = [mapper.to_response(transaction) for transaction in transactions]
         return build_paginated_response(items, total, page, size)

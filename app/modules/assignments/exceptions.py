@@ -19,3 +19,8 @@ class InvalidAssignmentRoleException(DBMSException):
 class ManagerBlockedException(DBMSException):
     def __init__(self, message: str = "account manager is blocked"):
         super().__init__(message, status_code=400)
+
+
+class ClientNotAssignedToManagerException(DBMSException):
+    def __init__(self, message: str = "client is not assigned to this manager"):
+        super().__init__(message, status_code=403)

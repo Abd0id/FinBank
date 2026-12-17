@@ -39,7 +39,7 @@ class TransactionRepository:
         )
         return self.db.execute(query).scalar_one()
 
-    # filter and paginate transactions including transfers on both accounts
+    # filter sort and paginate transactions including transfers on both accounts
     def list_transactions(
         self,
         page: int = 1,
@@ -50,6 +50,8 @@ class TransactionRepository:
         date_to: datetime | None = None,
         min_amount: Decimal | None = None,
         max_amount: Decimal | None = None,
+        sort_by: str = "date",
+        sort_order: str = "desc",
     ) -> tuple[list[Transaction], int]:
         if account_ids is not None and len(account_ids) == 0:
             return [], 0
@@ -95,8 +97,11 @@ class TransactionRepository:
         count_query = select(func.count()).select_from(query.subquery())
         total = self.db.execute(count_query).scalar_one()
 
+        sort_column = Transaction.amount if sort_by == "amount" else Transaction.date
+        order_clause = sort_column.asc() if sort_order == "asc" else sort_column.desc()
+
         offset = (page - 1) * size
-        items_query = query.order_by(Transaction.date.desc()).offset(offset).limit(size)
+        items_query = query.order_by(order_clause).offset(offset).limit(size)
         transactions = list(self.db.execute(items_query).scalars().all())
         return transactions, total
 
