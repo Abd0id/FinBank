@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+from sqlalchemy.orm import Session
 
 from app.core.logger import get_logger
 from app.core.pagination import PaginatedResponse, build_paginated_response
@@ -41,11 +42,13 @@ class TransactionServiceImpl(TransactionService):
         account_service: AccountService,
         user_service: UserService,
         assignment_service: AssignmentService,
+        db: Session,
     ):
         self.transaction_repository = transaction_repository
         self.account_service = account_service
         self.user_service = user_service
         self.assignment_service = assignment_service
+        self.db = db
 
     # make sure the amount is strictly positive
     def _ensure_positive_amount(self, amount: Decimal) -> None:
@@ -70,13 +73,14 @@ class TransactionServiceImpl(TransactionService):
             self.transaction_repository.create_deposit(
                 Deposit(idtransaction=transaction.id, idaccount=account.id)
             )
-            saved_transaction = self.transaction_repository.commit(transaction)
+            self.db.commit()
+            self.db.refresh(transaction)
             logger.info(
-                f"deposit tx={saved_transaction.id} account={account.id} amount={dto.amount}"
+                f"deposit tx={transaction.id} account={account.id} amount={dto.amount}"
             )
-            return mapper.to_response(saved_transaction)
+            return mapper.to_response(transaction)
         except Exception:
-            self.transaction_repository.rollback()
+            self.db.rollback()
             raise
 
     # withdraw money within per operation and daily limits atomically
@@ -111,13 +115,14 @@ class TransactionServiceImpl(TransactionService):
             self.transaction_repository.create_withdrawal(
                 Withdrawal(idtransaction=transaction.id, idaccount=account.id)
             )
-            saved_transaction = self.transaction_repository.commit(transaction)
+            self.db.commit()
+            self.db.refresh(transaction)
             logger.info(
-                f"withdrawal tx={saved_transaction.id} account={account.id} amount={dto.amount}"
+                f"withdrawal tx={transaction.id} account={account.id} amount={dto.amount}"
             )
-            return mapper.to_response(saved_transaction)
+            return mapper.to_response(transaction)
         except Exception:
-            self.transaction_repository.rollback()
+            self.db.rollback()
             raise
 
     # transfer money between two active accounts owned by the same client atomically
@@ -165,13 +170,14 @@ class TransactionServiceImpl(TransactionService):
                     iddestination_account=destination_account.id,
                 )
             )
-            saved_transaction = self.transaction_repository.commit(transaction)
+            self.db.commit()
+            self.db.refresh(transaction)
             logger.info(
-                f"transfer tx={saved_transaction.id} from={source_account.id} to={destination_account.id} amount={dto.amount}"
+                f"transfer tx={transaction.id} from={source_account.id} to={destination_account.id} amount={dto.amount}"
             )
-            return mapper.to_response(saved_transaction)
+            return mapper.to_response(transaction)
         except Exception:
-            self.transaction_repository.rollback()
+            self.db.rollback()
             raise
 
     # get one transaction by id

@@ -93,17 +93,15 @@ class AccountRepository:
         accounts = list(self.db.execute(items_query).scalars().all())
         return accounts, total
 
-    # save a new account in the db
+    # add a new account to the session without committing
     def create(self, account: Account) -> Account:
         self.db.add(account)
-        self.db.commit()
-        self.db.refresh(account)
+        self.db.flush()
         return account
 
-    # save changes on an existing account
+    # flush changes on an existing account without committing
     def update(self, account: Account) -> Account:
-        self.db.commit()
-        self.db.refresh(account)
+        self.db.flush()
         return account
 
     # send pending balance changes to db without committing yet

@@ -18,5 +18,6 @@ def get_assignment_repository(db: Session = Depends(get_db)) -> AssignmentReposi
 def get_assignment_service(
     assignment_repository: AssignmentRepository = Depends(get_assignment_repository),
     user_service: UserService = Depends(get_user_service),
+    db: Session = Depends(get_db),
 ) -> AssignmentService:
-    return AssignmentServiceImpl(assignment_repository, user_service)
+    return AssignmentServiceImpl(assignment_repository, user_service, db)

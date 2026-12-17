@@ -1,3 +1,5 @@
+from sqlalchemy.orm import Session
+
 from app.core.logger import get_logger
 from app.core.pagination import PaginatedResponse, build_paginated_response
 from app.modules.users import mapper
@@ -17,8 +19,9 @@ logger = get_logger(__name__)
 
 # user service implementation
 class UserServiceImpl(UserService):
-    def __init__(self, user_repository: UserRepository):
+    def __init__(self, user_repository: UserRepository, db: Session):
         self.user_repository = user_repository
+        self.db = db
 
     # get the user orm model or raise 404
     def get_user_entity(self, user_id: int) -> User:
@@ -44,10 +47,16 @@ class UserServiceImpl(UserService):
         if existing_user is not None:
             raise EmailAlreadyExistsException()
 
-        user = mapper.to_entity(dto)
-        saved_user = self.user_repository.create(user)
-        logger.info(f"created user id={saved_user.id} email={saved_user.email}")
-        return mapper.to_response(saved_user)
+        try:
+            user = mapper.to_entity(dto)
+            self.user_repository.create(user)
+            self.db.commit()
+            self.db.refresh(user)
+            logger.info(f"created user id={user.id} email={user.email}")
+            return mapper.to_response(user)
+        except Exception:
+            self.db.rollback()
+            raise
 
     # get one user by id
     def get_user(self, user_id: int) -> UserResponse:
@@ -99,18 +108,30 @@ class UserServiceImpl(UserService):
             if existing_user is not None:
                 raise EmailAlreadyExistsException()
 
-        mapper.update_entity(user, dto)
-        updated_user = self.user_repository.update(user)
-        logger.info(f"updated user id={updated_user.id}")
-        return mapper.to_response(updated_user)
+        try:
+            mapper.update_entity(user, dto)
+            self.user_repository.update(user)
+            self.db.commit()
+            self.db.refresh(user)
+            logger.info(f"updated user id={user.id}")
+            return mapper.to_response(user)
+        except Exception:
+            self.db.rollback()
+            raise
 
     # block or unblock a user
     def set_user_status(self, user_id: int, status: UserStatus) -> UserResponse:
         user = self.get_user_entity(user_id)
-        user.status = status
-        updated_user = self.user_repository.update(user)
-        logger.info(f"changed user id={updated_user.id} status to {status.value}")
-        return mapper.to_response(updated_user)
+        try:
+            user.status = status
+            self.user_repository.update(user)
+            self.db.commit()
+            self.db.refresh(user)
+            logger.info(f"changed user id={user.id} status to {status.value}")
+            return mapper.to_response(user)
+        except Exception:
+            self.db.rollback()
+            raise
 
     # list all available roles
     def list_roles(self) -> list[RoleResponse]:

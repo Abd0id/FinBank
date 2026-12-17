@@ -1,4 +1,5 @@
 from datetime import datetime
+from sqlalchemy.orm import Session
 
 from app.core.logger import get_logger
 from app.core.pagination import PaginatedResponse, build_paginated_response
@@ -30,9 +31,11 @@ class AssignmentServiceImpl(AssignmentService):
         self,
         assignment_repository: AssignmentRepository,
         user_service: UserService,
+        db: Session,
     ):
         self.assignment_repository = assignment_repository
         self.user_service = user_service
+        self.db = db
 
     # check that client has client role and manager is an active gestionnaire
     def _validate_client_and_manager(self, client_id: int, manager_id: int) -> None:
@@ -54,12 +57,18 @@ class AssignmentServiceImpl(AssignmentService):
         if existing is not None:
             raise ClientAlreadyAssignedException()
 
-        assignment = mapper.to_entity(dto)
-        saved_assignment = self.assignment_repository.create(assignment)
-        logger.info(
-            f"assigned client id={dto.idclient} to manager id={dto.idmanager}"
-        )
-        return mapper.to_response(saved_assignment)
+        try:
+            assignment = mapper.to_entity(dto)
+            self.assignment_repository.create(assignment)
+            self.db.commit()
+            self.db.refresh(assignment)
+            logger.info(
+                f"assigned client id={dto.idclient} to manager id={dto.idmanager}"
+            )
+            return mapper.to_response(assignment)
+        except Exception:
+            self.db.rollback()
+            raise
 
     # change the account manager of an already assigned client
     def reassign_client(
@@ -71,13 +80,19 @@ class AssignmentServiceImpl(AssignmentService):
 
         self._validate_client_and_manager(client_id, dto.idmanager)
 
-        mapper.update_entity(assignment, dto)
-        assignment.assignment_date = datetime.now()
-        updated_assignment = self.assignment_repository.update(assignment)
-        logger.info(
-            f"reassigned client id={client_id} to manager id={dto.idmanager}"
-        )
-        return mapper.to_response(updated_assignment)
+        try:
+            mapper.update_entity(assignment, dto)
+            assignment.assignment_date = datetime.now()
+            self.assignment_repository.update(assignment)
+            self.db.commit()
+            self.db.refresh(assignment)
+            logger.info(
+                f"reassigned client id={client_id} to manager id={dto.idmanager}"
+            )
+            return mapper.to_response(assignment)
+        except Exception:
+            self.db.rollback()
+            raise
 
     # get the current assignment of a client
     def get_client_assignment(self, client_id: int) -> AssignmentResponse:

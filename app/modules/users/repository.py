@@ -74,15 +74,13 @@ class UserRepository:
         users = list(self.db.execute(items_query).scalars().all())
         return users, total
 
-    # save a new user in the db
+    # add a new user to the session without committing
     def create(self, user: User) -> User:
         self.db.add(user)
-        self.db.commit()
-        self.db.refresh(user)
+        self.db.flush()
         return user
 
-    # save changes on an existing user
+    # flush changes on an existing user without committing
     def update(self, user: User) -> User:
-        self.db.commit()
-        self.db.refresh(user)
+        self.db.flush()
         return user

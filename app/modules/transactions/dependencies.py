@@ -24,10 +24,12 @@ def get_transaction_service(
     account_service: AccountService = Depends(get_account_service),
     user_service: UserService = Depends(get_user_service),
     assignment_service: AssignmentService = Depends(get_assignment_service),
+    db: Session = Depends(get_db),
 ) -> TransactionService:
     return TransactionServiceImpl(
         transaction_repository,
         account_service,
         user_service,
         assignment_service,
+        db,
     )

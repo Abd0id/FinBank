@@ -45,15 +45,13 @@ class AssignmentRepository:
         assignments = list(self.db.execute(items_query).scalars().all())
         return assignments, total
 
-    # save a new assignment in the db
+    # add a new assignment to the session without committing
     def create(self, assignment: Assignment) -> Assignment:
         self.db.add(assignment)
-        self.db.commit()
-        self.db.refresh(assignment)
+        self.db.flush()
         return assignment
 
-    # save changes on an existing assignment
+    # flush changes on an existing assignment without committing
     def update(self, assignment: Assignment) -> Assignment:
-        self.db.commit()
-        self.db.refresh(assignment)
+        self.db.flush()
         return assignment

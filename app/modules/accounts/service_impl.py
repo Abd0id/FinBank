@@ -1,5 +1,6 @@
 import secrets
 from decimal import Decimal
+from sqlalchemy.orm import Session
 
 from app.core.logger import get_logger
 from app.core.pagination import PaginatedResponse, build_paginated_response
@@ -40,10 +41,12 @@ class AccountServiceImpl(AccountService):
         account_repository: AccountRepository,
         user_service: UserService,
         assignment_service: AssignmentService,
+        db: Session,
     ):
         self.account_repository = account_repository
         self.user_service = user_service
         self.assignment_service = assignment_service
+        self.db = db
 
     # generate a unique account number starting with fb
     def _generate_account_number(self) -> str:
@@ -96,13 +99,19 @@ class AccountServiceImpl(AccountService):
         if existing is not None:
             raise AccountAlreadyExistsException()
 
-        account_number = self._generate_account_number()
-        account = mapper.to_entity(dto, account_number)
-        saved_account = self.account_repository.create(account)
-        logger.info(
-            f"created account id={saved_account.id} number={saved_account.account_number}"
-        )
-        return mapper.to_response(saved_account)
+        try:
+            account_number = self._generate_account_number()
+            account = mapper.to_entity(dto, account_number)
+            self.account_repository.create(account)
+            self.db.commit()
+            self.db.refresh(account)
+            logger.info(
+                f"created account id={account.id} number={account.account_number}"
+            )
+            return mapper.to_response(account)
+        except Exception:
+            self.db.rollback()
+            raise
 
     # get one account by id
     def get_account(self, account_id: int) -> AccountResponse:
@@ -147,9 +156,15 @@ class AccountServiceImpl(AccountService):
         self, account_id: int, status: AccountStatus
     ) -> AccountResponse:
         account = self.get_account_entity(account_id)
-        mapper.update_entity(account, AccountUpdate(status=status))
-        updated_account = self.account_repository.update(account)
-        logger.info(
-            f"changed account id={updated_account.id} status to {status.value}"
-        )
-        return mapper.to_response(updated_account)
+        try:
+            mapper.update_entity(account, AccountUpdate(status=status))
+            self.account_repository.update(account)
+            self.db.commit()
+            self.db.refresh(account)
+            logger.info(
+                f"changed account id={account.id} status to {status.value}"
+            )
+            return mapper.to_response(account)
+        except Exception:
+            self.db.rollback()
+            raise

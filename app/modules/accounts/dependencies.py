@@ -21,5 +21,6 @@ def get_account_service(
     account_repository: AccountRepository = Depends(get_account_repository),
     user_service: UserService = Depends(get_user_service),
     assignment_service: AssignmentService = Depends(get_assignment_service),
+    db: Session = Depends(get_db),
 ) -> AccountService:
-    return AccountServiceImpl(account_repository, user_service, assignment_service)
+    return AccountServiceImpl(account_repository, user_service, assignment_service, db)

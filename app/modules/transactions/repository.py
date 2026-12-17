@@ -128,13 +128,3 @@ class TransactionRepository:
         self.db.add(transfer)
         self.db.flush()
         return transfer
-
-    # commit the whole atomic operation
-    def commit(self, transaction: Transaction) -> Transaction:
-        self.db.commit()
-        self.db.refresh(transaction)
-        return transaction
-
-    # rollback everything if any step failed
-    def rollback(self) -> None:
-        self.db.rollback()
