@@ -15,19 +15,19 @@ from app.modules.transactions.schemas import (
 # abstract contract for transaction service
 class TransactionService(ABC):
     @abstractmethod
-    def deposit(self, dto: DepositCreate) -> TransactionResponse:
+    def deposit(self, dto: DepositCreate):
         pass
 
     @abstractmethod
-    def withdraw(self, dto: WithdrawalCreate) -> TransactionResponse:
+    def withdraw(self, dto: WithdrawalCreate):
         pass
 
     @abstractmethod
-    def transfer(self, dto: TransferCreate) -> TransactionResponse:
+    def transfer(self, dto: TransferCreate):
         pass
 
     @abstractmethod
-    def get_transaction(self, transaction_id: int) -> TransactionResponse:
+    def get_transaction(self, transaction_id: int):
         pass
 
     @abstractmethod
@@ -45,5 +45,5 @@ class TransactionService(ABC):
         max_amount: Decimal | None = None,
         sort_by: str = "date",
         sort_order: str = "desc",
-    ) -> PaginatedResponse[TransactionResponse]:
+    ):
         pass

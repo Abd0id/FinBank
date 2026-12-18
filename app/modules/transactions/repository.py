@@ -18,13 +18,13 @@ class TransactionRepository:
         self.db = db
 
     # find one transaction by id
-    def get_by_id(self, transaction_id: int) -> Transaction | None:
+    def get_by_id(self, transaction_id: int):
         return self.db.get(Transaction, transaction_id)
 
     # sum all withdrawals made on an account for a given day
     def get_daily_withdrawn_total(
         self, account_id: int, target_date: date
-    ) -> Decimal:
+    ):
         start_of_day = datetime.combine(target_date, time.min)
         end_of_day = datetime.combine(target_date, time.max)
         query = (
@@ -52,7 +52,7 @@ class TransactionRepository:
         max_amount: Decimal | None = None,
         sort_by: str = "date",
         sort_order: str = "desc",
-    ) -> tuple[list[Transaction], int]:
+    ):
         if account_ids is not None and len(account_ids) == 0:
             return [], 0
 
@@ -106,25 +106,25 @@ class TransactionRepository:
         return transactions, total
 
     # add a transaction row to the session
-    def create_transaction(self, transaction: Transaction) -> Transaction:
+    def create_transaction(self, transaction: Transaction):
         self.db.add(transaction)
         self.db.flush()
         return transaction
 
     # add a deposit row to the session
-    def create_deposit(self, deposit: Deposit) -> Deposit:
+    def create_deposit(self, deposit: Deposit):
         self.db.add(deposit)
         self.db.flush()
         return deposit
 
     # add a withdrawal row to the session
-    def create_withdrawal(self, withdrawal: Withdrawal) -> Withdrawal:
+    def create_withdrawal(self, withdrawal: Withdrawal):
         self.db.add(withdrawal)
         self.db.flush()
         return withdrawal
 
     # add a transfer row to the session
-    def create_transfer(self, transfer: Transfer) -> Transfer:
+    def create_transfer(self, transfer: Transfer):
         self.db.add(transfer)
         self.db.flush()
         return transfer

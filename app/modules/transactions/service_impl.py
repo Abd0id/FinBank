@@ -51,12 +51,12 @@ class TransactionServiceImpl(TransactionService):
         self.db = db
 
     # make sure the amount is strictly positive
-    def _ensure_positive_amount(self, amount: Decimal) -> None:
+    def _ensure_positive_amount(self, amount: Decimal):
         if amount <= Decimal("0.00"):
             raise InvalidTransactionAmountException()
 
     # deposit money into an active account atomically
-    def deposit(self, dto: DepositCreate) -> TransactionResponse:
+    def deposit(self, dto: DepositCreate):
         self._ensure_positive_amount(dto.amount)
         try:
             account = self.account_service.get_account_entity(
@@ -84,7 +84,7 @@ class TransactionServiceImpl(TransactionService):
             raise
 
     # withdraw money within per operation and daily limits atomically
-    def withdraw(self, dto: WithdrawalCreate) -> TransactionResponse:
+    def withdraw(self, dto: WithdrawalCreate):
         self._ensure_positive_amount(dto.amount)
         try:
             account = self.account_service.get_account_entity(
@@ -126,7 +126,7 @@ class TransactionServiceImpl(TransactionService):
             raise
 
     # transfer money between two active accounts owned by the same client atomically
-    def transfer(self, dto: TransferCreate) -> TransactionResponse:
+    def transfer(self, dto: TransferCreate):
         self._ensure_positive_amount(dto.amount)
         if dto.idsource_account == dto.iddestination_account:
             raise InvalidTransferException(
@@ -181,7 +181,7 @@ class TransactionServiceImpl(TransactionService):
             raise
 
     # get one transaction by id
-    def get_transaction(self, transaction_id: int) -> TransactionResponse:
+    def get_transaction(self, transaction_id: int):
         transaction = self.transaction_repository.get_by_id(transaction_id)
         if transaction is None:
             raise TransactionNotFoundException()
@@ -202,7 +202,7 @@ class TransactionServiceImpl(TransactionService):
         max_amount: Decimal | None = None,
         sort_by: str = "date",
         sort_order: str = "desc",
-    ) -> PaginatedResponse[TransactionResponse]:
+    ):
         account_ids = None
         if account_id is not None:
             self.account_service.get_account_entity(account_id)

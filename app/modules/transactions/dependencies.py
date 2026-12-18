@@ -14,7 +14,7 @@ from app.modules.users.service import UserService
 
 
 # makes a new transaction repo for each request
-def get_transaction_repository(db: Session = Depends(get_db)) -> TransactionRepository:
+def get_transaction_repository(db: Session = Depends(get_db)):
     return TransactionRepository(db)
 
 
@@ -25,7 +25,7 @@ def get_transaction_service(
     user_service: UserService = Depends(get_user_service),
     assignment_service: AssignmentService = Depends(get_assignment_service),
     db: Session = Depends(get_db),
-) -> TransactionService:
+):
     return TransactionServiceImpl(
         transaction_repository,
         account_service,
