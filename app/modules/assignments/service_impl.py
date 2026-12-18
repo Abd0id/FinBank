@@ -38,7 +38,7 @@ class AssignmentServiceImpl(AssignmentService):
         self.db = db
 
     # check that client has client role and manager is an active gestionnaire
-    def _validate_client_and_manager(self, client_id: int, manager_id: int) -> None:
+    def _validate_client_and_manager(self, client_id: int, manager_id: int):
         client = self.user_service.get_user_entity(client_id)
         if client.role.name != RoleName.CLIENT:
             raise InvalidAssignmentRoleException("user is not a client")
@@ -50,7 +50,7 @@ class AssignmentServiceImpl(AssignmentService):
             raise ManagerBlockedException()
 
     # assign a client to an active account manager
-    def assign_client(self, dto: AssignmentCreate) -> AssignmentResponse:
+    def assign_client(self, dto: AssignmentCreate):
         self._validate_client_and_manager(dto.idclient, dto.idmanager)
 
         existing = self.assignment_repository.get_by_client_id(dto.idclient)
@@ -73,7 +73,7 @@ class AssignmentServiceImpl(AssignmentService):
     # change the account manager of an already assigned client
     def reassign_client(
         self, client_id: int, dto: AssignmentUpdate
-    ) -> AssignmentResponse:
+    ):
         assignment = self.assignment_repository.get_by_client_id(client_id)
         if assignment is None:
             raise AssignmentNotFoundException()
@@ -95,18 +95,18 @@ class AssignmentServiceImpl(AssignmentService):
             raise
 
     # get the current assignment of a client
-    def get_client_assignment(self, client_id: int) -> AssignmentResponse:
+    def get_client_assignment(self, client_id: int):
         assignment = self.assignment_repository.get_by_client_id(client_id)
         if assignment is None:
             raise AssignmentNotFoundException()
         return mapper.to_response(assignment)
 
     # get all client ids belonging to a manager
-    def get_manager_client_ids(self, manager_id: int) -> list[int]:
+    def get_manager_client_ids(self, manager_id: int):
         return self.assignment_repository.get_client_ids_by_manager(manager_id)
 
     # check if a client belongs to a given manager
-    def is_client_assigned_to_manager(self, client_id: int, manager_id: int) -> bool:
+    def is_client_assigned_to_manager(self, client_id: int, manager_id: int):
         assignment = self.assignment_repository.get_by_client_id(client_id)
         if assignment is None:
             return False
@@ -119,7 +119,7 @@ class AssignmentServiceImpl(AssignmentService):
         page: int = 1,
         size: int = 10,
         search: str | None = None,
-    ) -> PaginatedResponse[UserResponse]:
+    ):
         manager = self.user_service.ensure_active_user(manager_id)
         if manager.role.name != RoleName.GESTIONNAIRE:
             raise InvalidAssignmentRoleException("user is not an account manager")
@@ -138,7 +138,7 @@ class AssignmentServiceImpl(AssignmentService):
         page: int = 1,
         size: int = 10,
         manager_id: int | None = None,
-    ) -> PaginatedResponse[AssignmentResponse]:
+    ):
         assignments, total = self.assignment_repository.list_assignments(
             page=page,
             size=size,
@@ -150,7 +150,7 @@ class AssignmentServiceImpl(AssignmentService):
     # let an active manager update info of one of their assigned clients
     def update_assigned_client(
         self, manager_id: int, client_id: int, dto: UserUpdate
-    ) -> UserResponse:
+    ):
         manager = self.user_service.ensure_active_user(manager_id)
         if manager.role.name != RoleName.GESTIONNAIRE:
             raise InvalidAssignmentRoleException("user is not an account manager")

@@ -24,21 +24,21 @@ class UserServiceImpl(UserService):
         self.db = db
 
     # get the user orm model or raise 404
-    def get_user_entity(self, user_id: int) -> User:
+    def get_user_entity(self, user_id: int):
         user = self.user_repository.get_by_id(user_id)
         if user is None:
             raise UserNotFoundException()
         return user
 
     # make sure the user exists and is not blocked
-    def ensure_active_user(self, user_id: int) -> User:
+    def ensure_active_user(self, user_id: int):
         user = self.get_user_entity(user_id)
         if user.status == UserStatus.BLOCKED:
             raise UserBlockedException()
         return user
 
     # create a new user after checking role and unique email
-    def create_user(self, dto: UserCreate) -> UserResponse:
+    def create_user(self, dto: UserCreate):
         role = self.user_repository.get_role_by_id(dto.idrole)
         if role is None:
             raise RoleNotFoundException()
@@ -59,7 +59,7 @@ class UserServiceImpl(UserService):
             raise
 
     # get one user by id
-    def get_user(self, user_id: int) -> UserResponse:
+    def get_user(self, user_id: int):
         user = self.get_user_entity(user_id)
         return mapper.to_response(user)
 
@@ -71,7 +71,7 @@ class UserServiceImpl(UserService):
         search: str | None = None,
         status: UserStatus | None = None,
         idrole: int | None = None,
-    ) -> PaginatedResponse[UserResponse]:
+    ):
         users, total = self.user_repository.list_users(
             page=page,
             size=size,
@@ -89,7 +89,7 @@ class UserServiceImpl(UserService):
         page: int = 1,
         size: int = 10,
         search: str | None = None,
-    ) -> PaginatedResponse[UserResponse]:
+    ):
         users, total = self.user_repository.list_users(
             page=page,
             size=size,
@@ -100,7 +100,7 @@ class UserServiceImpl(UserService):
         return build_paginated_response(items, total, page, size)
 
     # update user info and keep email unique
-    def update_user(self, user_id: int, dto: UserUpdate) -> UserResponse:
+    def update_user(self, user_id: int, dto: UserUpdate):
         user = self.get_user_entity(user_id)
 
         if dto.email is not None and dto.email != user.email:
@@ -120,7 +120,7 @@ class UserServiceImpl(UserService):
             raise
 
     # block or unblock a user
-    def set_user_status(self, user_id: int, status: UserStatus) -> UserResponse:
+    def set_user_status(self, user_id: int, status: UserStatus):
         user = self.get_user_entity(user_id)
         try:
             user.status = status
@@ -134,6 +134,6 @@ class UserServiceImpl(UserService):
             raise
 
     # list all available roles
-    def list_roles(self) -> list[RoleResponse]:
+    def list_roles(self):
         roles = self.user_repository.get_all_roles()
         return [mapper.role_to_response(role) for role in roles]

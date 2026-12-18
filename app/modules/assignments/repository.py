@@ -10,16 +10,16 @@ class AssignmentRepository:
         self.db = db
 
     # find one assignment by id
-    def get_by_id(self, assignment_id: int) -> Assignment | None:
+    def get_by_id(self, assignment_id: int):
         return self.db.get(Assignment, assignment_id)
 
     # find the assignment of a specific client
-    def get_by_client_id(self, client_id: int) -> Assignment | None:
+    def get_by_client_id(self, client_id: int):
         query = select(Assignment).where(Assignment.idclient == client_id)
         return self.db.execute(query).scalar_one_or_none()
 
     # get all client ids assigned to a manager
-    def get_client_ids_by_manager(self, manager_id: int) -> list[int]:
+    def get_client_ids_by_manager(self, manager_id: int):
         query = select(Assignment.idclient).where(Assignment.idmanager == manager_id)
         return list(self.db.execute(query).scalars().all())
 
@@ -29,7 +29,7 @@ class AssignmentRepository:
         page: int = 1,
         size: int = 10,
         manager_id: int | None = None,
-    ) -> tuple[list[Assignment], int]:
+    ):
         query = select(Assignment)
 
         if manager_id is not None:
@@ -46,12 +46,12 @@ class AssignmentRepository:
         return assignments, total
 
     # add a new assignment to the session without committing
-    def create(self, assignment: Assignment) -> Assignment:
+    def create(self, assignment: Assignment):
         self.db.add(assignment)
         self.db.flush()
         return assignment
 
     # flush changes on an existing assignment without committing
-    def update(self, assignment: Assignment) -> Assignment:
+    def update(self, assignment: Assignment):
         self.db.flush()
         return assignment

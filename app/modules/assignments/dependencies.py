@@ -10,7 +10,7 @@ from app.modules.users.service import UserService
 
 
 # makes a new assignment repo for each request
-def get_assignment_repository(db: Session = Depends(get_db)) -> AssignmentRepository:
+def get_assignment_repository(db: Session = Depends(get_db)):
     return AssignmentRepository(db)
 
 
@@ -19,5 +19,5 @@ def get_assignment_service(
     assignment_repository: AssignmentRepository = Depends(get_assignment_repository),
     user_service: UserService = Depends(get_user_service),
     db: Session = Depends(get_db),
-) -> AssignmentService:
+):
     return AssignmentServiceImpl(assignment_repository, user_service, db)

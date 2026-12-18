@@ -7,12 +7,12 @@ from app.modules.assignments.schemas import (
 
 
 # turns the create schema into an assignment model
-def to_entity(dto: AssignmentCreate) -> Assignment:
+def to_entity(dto: AssignmentCreate):
     return Assignment(**dto.model_dump())
 
 
 # copies only the fields that were sent onto the assignment
-def update_entity(assignment: Assignment, dto: AssignmentUpdate) -> Assignment:
+def update_entity(assignment: Assignment, dto: AssignmentUpdate):
     update_data = dto.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         if value is not None:
@@ -21,5 +21,5 @@ def update_entity(assignment: Assignment, dto: AssignmentUpdate) -> Assignment:
 
 
 # turns the assignment model into the response schema
-def to_response(assignment: Assignment) -> AssignmentResponse:
+def to_response(assignment: Assignment):
     return AssignmentResponse.model_validate(assignment)
