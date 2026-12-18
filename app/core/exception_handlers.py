@@ -9,9 +9,7 @@ logger = get_logger(__name__)
 
 
 # handles all custom business exceptions raised by services
-async def dbms_exception_handler(
-    request: Request, exc: DBMSException
-) -> JSONResponse:
+async def dbms_exception_handler(request: Request, exc: DBMSException):
     logger.warning(f"business error on {request.url.path} status={exc.status_code} msg={exc.message}")
     return JSONResponse(
         status_code=exc.status_code,
@@ -24,9 +22,7 @@ async def dbms_exception_handler(
 
 
 # handles pydantic request validation errors in the same format
-async def validation_exception_handler(
-    request: Request, exc: RequestValidationError
-) -> JSONResponse:
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
     return JSONResponse(
         status_code=422,
         content={
@@ -41,7 +37,7 @@ async def validation_exception_handler(
 # catches unexpected technical errors and hides internal details from the client
 async def generic_exception_handler(
     request: Request, exc: Exception
-) -> JSONResponse:
+):
     logger.exception(f"unexpected technical error on {request.url.path}")
     return JSONResponse(
         status_code=500,

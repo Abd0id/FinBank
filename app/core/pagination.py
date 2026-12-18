@@ -20,7 +20,7 @@ def build_paginated_response(
     total: int,
     page: int,
     size: int,
-) -> PaginatedResponse[ItemType]:
+):
     total_pages = math.ceil(total / size) if total > 0 else 0
     return PaginatedResponse(
         items=items,

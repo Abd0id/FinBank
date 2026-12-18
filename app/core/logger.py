@@ -13,7 +13,7 @@ def setup_logging():
 
 
 # returns a logger for any file that needs to log stuff
-def get_logger(name: str) -> logging.Logger:
+def get_logger(name: str):
     return logging.getLogger(name)
 
 
